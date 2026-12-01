@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바이브코딩 프롬프트 카드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 연수장에서 바로 꺼내 쓰는 친절한 카드 묶음
+   IDEA: 선생님 책상 위의 프롬프트 카드 덱
+   PICTURE: 번호 탭이 달린 카드 목록 자체가 그림, 빈칸을 채우고 복사
+   COLOUR and TYPE: EAIM 짙은 자주 + 코랄 강조, Noto Sans KR
+   LAYOUT: 상단 번호 바로가기 한 줄, 카드 한 열, 넓은 화면에서 두 열 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f3fa,#1a1222);--card:light-dark(#ffffff,#251a30);--ink:light-dark(#22172b,#f1eaf6);
+--soft:light-dark(#6b5a78,#bba9c9);--line:light-dark(#e6dcee,#3a2c47);--plum:#3b2152;--coral:#ff7a59;--field:light-dark(#fbf9fd,#1e1527)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--plum);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px) 24px}
+header h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.1;font-weight:900;text-wrap:balance}
+header p{margin:10px 0 0;max-width:60ch;color:#e4d6ef;font-size:16px}
+.how{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px;color:#fff}
+.how span b{color:var(--coral)}
+nav{position:sticky;top:0;z-index:5;background:var(--plum);padding:0 max(5vw,16px) 12px;display:flex;gap:8px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px;display:flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.15);outline:none}
+main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:72px}
+.top{display:flex;align-items:center;gap:12px}
+.num{flex:none;min-width:44px;padding:0 8px;height:44px;border-radius:12px;background:var(--coral);color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center}
+.card h2{margin:0;font-size:20px;line-height:1.25}
+.when{margin:0;color:var(--soft);font-size:14px}
+textarea{width:100%;min-height:260px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);padding:14px;font:15px/1.65 "Noto Sans KR",system-ui,sans-serif}
+textarea:focus-visible{outline:2px solid var(--coral);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:44px;padding:0 18px;cursor:pointer}
+.copy{background:var(--plum);color:#fff;flex:1}
+:root[data-theme=dark] .copy{background:#6a3f8f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .copy{background:#6a3f8f}}
+.reset{background:transparent;color:var(--soft);border:1px solid var(--line)}
+button:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.step{grid-column:1/-1;padding:18px 0 0;scroll-margin-top:72px}.step span{display:inline-block;background:var(--coral);color:#fff;font-weight:900;font-size:14px;border-radius:999px;padding:4px 12px}.step h2{margin:8px 0 2px;font-size:clamp(22px,3vw,28px);line-height:1.2}.step p{margin:0;color:var(--soft)}
+.card .num{font-size:14px}.tip{margin:0;font-size:14px;color:var(--soft)}
+footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 40px}
+@media(prefers-reduced-motion:no-preference){.card{transition:box-shadow .2s}.card:target{box-shadow:0 0 0 3px var(--coral)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>바이브코딩 프롬프트 카드</h1>
+  <p>AI와 대화로 음악 수업 앱을 만들고 Firebase로 학생 응답을 모으는 연수용 프롬프트입니다. 괄호 빈칸을 채운 뒤 복사해 AI에게 붙여 넣으세요.</p>
+  <div class="how"><span><b>1</b> 예시 고르거나 빈칸 채우기</span><span><b>2</b> 복사</span><span><b>3</b> Claude · ChatGPT · Gemini에 붙여 넣기</span></div>
+</header>
+<nav id="nav" aria-label="프롬프트 바로가기"></nav>
+<main id="list"></main>
+<footer>EAIM 창작미디어음악 교사연구회 · 박성애 『코딩은 몰라요 — AI한테 물었더니 앱이 됐다』<br>채운 내용은 이 기기 브라우저에만 남습니다.</footer>
+
+<template id="e1">너는 음악교사를 돕는 친절한 웹앱 개발자야. 나는 코딩을 전혀 모르는 음악교사야.
+아래 내용으로 음악 수업용 웹앱을 만들어 줘.
+
+■ 앱 이름: 내 마음의 음악 색깔
+■ 사용하는 사람: 중학교 1학년 학생
+■ 사용하는 장면: 음악 감상 시간에 크롬북으로 사용
+■ 이 앱으로 하는 일:
+   1. 곡을 듣고 떠오르는 색깔을 12가지 색 중에서 고른다
+   2. 느낌 단어를 2개 고른다
+   3. 한 줄 감상을 쓰고 제출하면 내 감상 카드가 만들어진다
+■ 화면 분위기: 밝고 따뜻한 느낌, 주요 색깔은 연한 보라
+■ 꼭 들어가야 할 내용: 느낌 단어 16개: 신나는, 쓸쓸한, 웅장한, 포근한, 긴장되는, 평화로운, 장난스러운, 슬픈, 당당한, 신비로운, 그리운, 설레는, 차분한, 무서운, 경쾌한, 감동적인
+
+[만들 때 지켜 줄 것]
+- HTML 파일 하나로 만들어 줘. (CSS와 JavaScript도 한 파일 안에)
+- 설치 없이 크롬에서 바로 열리게 해 줘.
+- 소리가 필요하면 음원 파일 없이 Web Audio로 만들어 줘.
+- 글씨는 크게, 버튼은 손가락으로 누르기 쉽게 만들어 줘.
+- 모든 안내 문구는 한국어로, 학생 눈높이에 맞게 써 줘.
+- 학생의 실명, 전화번호 같은 개인정보는 입력받지 마.
+- 다 만든 뒤에 이 앱을 어떻게 쓰는지 3줄로 설명해 줘.</template>
+
+<template id="e2">너는 음악교사를 돕는 친절한 웹앱 개발자야. 나는 코딩을 전혀 모르는 음악교사야.
+아래 내용으로 음악 수업용 웹앱을 만들어 줘.
+
+■ 앱 이름: 리듬 따라 치기
+■ 사용하는 사람: 중학교 1학년 학생
+■ 사용하는 장면: 리듬 익히기 시간에 태블릿으로 사용
+■ 이 앱으로 하는 일:
+   1. 4박자 리듬 패턴이 소리로 나온다
+   2. 학생이 큰 버튼(또는 스페이스바)을 눌러 똑같이 따라 친다
+   3. 박자에 얼마나 맞았는지 점수와 별로 보여 주고 다음 단계로 넘어간다
+■ 화면 분위기: 게임 같은 느낌, 주요 색깔은 주황
+■ 꼭 들어가야 할 내용: 4분음표·8분음표·쉼표로 된 패턴 10개, 쉬운 것부터 어려운 순서로. 메트로놈 빠르기 조절(60~120)
+
+[만들 때 지켜 줄 것]
+- HTML 파일 하나로 만들어 줘. (CSS와 JavaScript도 한 파일 안에)
+- 설치 없이 크롬에서 바로 열리게 해 줘.
+- 소리가 필요하면 음원 파일 없이 Web Audio로 만들어 줘.
+- 글씨는 크게, 버튼은 손가락으로 누르기 쉽게 만들어 줘.
+- 모든 안내 문구는 한국어로, 학생 눈높이에 맞게 써 줘.
+- 학생의 실명, 전화번호 같은 개인정보는 입력받지 마.
+- 다 만든 뒤에 이 앱을 어떻게 쓰는지 3줄로 설명해 줘.</template>
+
+<template id="e3">너는 음악교사를 돕는 친절한 웹앱 개발자야. 나는 코딩을 전혀 모르는 음악교사야.
+아래 내용으로 음악 수업용 웹앱을 만들어 줘.
+
+■ 앱 이름: 이동도 계이름 퀴즈
+■ 사용하는 사람: 중학교 1학년 학생
+■ 사용하는 장면: 가창·기악 전 계이름 익히기 시간에 크롬북으로 사용
+■ 이 앱으로 하는 일:
+   1. 오선 위에 음표가 하나씩 나온다
+   2. 학생이 도·레·미·파·솔·라·시 버튼 중 하나를 눌러 계이름을 맞힌다
+   3. 10문제가 끝나면 점수와 틀린 음을 다시 보여 준다
+■ 화면 분위기: 깔끔하고 밝은 느낌, 주요 색깔은 초록
+■ 꼭 들어가야 할 내용: 이동도법으로, 조(다장조·사장조·바장조)를 고르면 그 조의 으뜸음이 도가 되게. 음표를 누르면 소리도 나게
+
+[만들 때 지켜 줄 것]
+- HTML 파일 하나로 만들어 줘. (CSS와 JavaScript도 한 파일 안에)
+- 설치 없이 크롬에서 바로 열리게 해 줘.
+- 소리가 필요하면 음원 파일 없이 Web Audio로 만들어 줘.
+- 글씨는 크게, 버튼은 손가락으로 누르기 쉽게 만들어 줘.
+- 모든 안내 문구는 한국어로, 학생 눈높이에 맞게 써 줘.
+- 학생의 실명, 전화번호 같은 개인정보는 입력받지 마.
+- 다 만든 뒤에 이 앱을 어떻게 쓰는지 3줄로 설명해 줘.</template>
+
+<template id="e4">너는 음악교사를 돕는 친절한 웹앱 개발자야. 나는 코딩을 전혀 모르는 음악교사야.
+아래 내용으로 음악 수업용 웹앱을 만들어 줘.
+
+■ 앱 이름: 악기 탐정
+■ 사용하는 사람: 중학교 1학년 학생
+■ 사용하는 장면: 악기 단원 정리 시간에 크롬북으로 사용
+■ 이 앱으로 하는 일:
+   1. 악기 설명 힌트가 한 줄씩 나온다
+   2. 학생이 악기 이름과 분류(현악기·관악기·타악기·건반악기)를 맞힌다
+   3. 맞히면 악기 설명 카드가 나온다
+■ 화면 분위기: 오케스트라 무대 같은 느낌, 주요 색깔은 진한 빨강과 금색
+■ 꼭 들어가야 할 내용: 서양 악기 8개(바이올린, 첼로, 플루트, 클라리넷, 트럼펫, 호른, 팀파니, 피아노)와 국악기 4개(가야금, 거문고, 대금, 장구), 악기마다 힌트 4개
+
+[만들 때 지켜 줄 것]
+- HTML 파일 하나로 만들어 줘. (CSS와 JavaScript도 한 파일 안에)
+- 설치 없이 크롬에서 바로 열리게 해 줘.
+- 소리가 필요하면 음원 파일 없이 Web Audio로 만들어 줘.
+- 글씨는 크게, 버튼은 손가락으로 누르기 쉽게 만들어 줘.
+- 모든 안내 문구는 한국어로, 학생 눈높이에 맞게 써 줘.
+- 학생의 실명, 전화번호 같은 개인정보는 입력받지 마.
+- 다 만든 뒤에 이 앱을 어떻게 쓰는지 3줄로 설명해 줘.</template>
+
+<template id="e5">너는 음악교사를 돕는 친절한 웹앱 개발자야. 나는 코딩을 전혀 모르는 음악교사야.
+아래 내용으로 음악 수업용 웹앱을 만들어 줘.
+
+■ 앱 이름: 오음음계 가락 짓기
+■ 사용하는 사람: 중학교 2학년 학생
+■ 사용하는 장면: 창작 시간에 크롬북으로 사용
+■ 이 앱으로 하는 일:
+   1. 궁·상·각·치·우(도·레·미·솔·라) 버튼을 눌러 4마디 가락을 만든다
+   2. [들어보기]를 누르면 만든 가락이 소리로 재생된다
+   3. 완성한 가락에 제목을 붙여 저장하고 다시 불러올 수 있다
+■ 화면 분위기: 한지처럼 차분한 느낌, 주요 색깔은 쪽빛과 미색
+■ 꼭 들어가야 할 내용: 한 마디는 4박, 음 길이는 1박·2박 중에 고를 수 있게, 빠르기 조절 가능
+
+[만들 때 지켜 줄 것]
+- HTML 파일 하나로 만들어 줘. (CSS와 JavaScript도 한 파일 안에)
+- 설치 없이 크롬에서 바로 열리게 해 줘.
+- 소리가 필요하면 음원 파일 없이 Web Audio로 만들어 줘.
+- 글씨는 크게, 버튼은 손가락으로 누르기 쉽게 만들어 줘.
+- 모든 안내 문구는 한국어로, 학생 눈높이에 맞게 써 줘.
+- 학생의 실명, 전화번호 같은 개인정보는 입력받지 마.
+- 다 만든 뒤에 이 앱을 어떻게 쓰는지 3줄로 설명해 줘.</template>
+
+<template id="e6">너는 음악교사를 돕는 친절한 웹앱 개발자야. 나는 코딩을 전혀 모르는 음악교사야.
+아래 내용으로 음악 수업용 웹앱을 만들어 줘.
+
+■ 앱 이름: 장단 연습실
+■ 사용하는 사람: 중학교 1학년 학생
+■ 사용하는 장면: 국악 장단 익히기 시간에 전자칠판과 태블릿으로 사용
+■ 이 앱으로 하는 일:
+   1. 세마치·굿거리·자진모리 장단 중 하나를 고른다
+   2. 구음(덩·쿵·덕·더러러)과 장구 소리가 박에 맞춰 나오고, 지금 치는 칸이 불빛으로 표시된다
+   3. 빠르기를 조절하며 학생이 손뼉이나 장구로 따라 친다
+■ 화면 분위기: 국악 공연장 같은 느낌, 주요 색깔은 단청의 빨강·초록
+■ 꼭 들어가야 할 내용: 장단 3가지의 장단 표(정간보처럼 칸으로)와 구음
+
+[만들 때 지켜 줄 것]
+- HTML 파일 하나로 만들어 줘. (CSS와 JavaScript도 한 파일 안에)
+- 설치 없이 크롬에서 바로 열리게 해 줘.
+- 소리가 필요하면 음원 파일 없이 Web Audio로 만들어 줘.
+- 글씨는 크게, 버튼은 손가락으로 누르기 쉽게 만들어 줘.
+- 모든 안내 문구는 한국어로, 학생 눈높이에 맞게 써 줘.
+- 학생의 실명, 전화번호 같은 개인정보는 입력받지 마.
+- 다 만든 뒤에 이 앱을 어떻게 쓰는지 3줄로 설명해 줘.</template>
+
+<template id="e7">너는 음악교사를 돕는 친절한 웹앱 개발자야. 나는 코딩을 전혀 모르는 음악교사야.
+아래 내용으로 음악 수업용 웹앱을 만들어 줘.
+
+■ 앱 이름: 음악 용어 카드 뒤집기
+■ 사용하는 사람: 중학교 1학년 학생
+■ 사용하는 장면: 악보 읽기 복습 시간에 휴대폰으로 사용
+■ 이 앱으로 하는 일:
+   1. 카드 앞면에는 용어(예: Allegro, crescendo), 누르면 뒷면에 뜻이 나온다
+   2. 외운 카드는 [외웠어요]를 눌러 따로 모은다
+   3. 남은 카드만 다시 섞어서 연습한다
+■ 화면 분위기: 악보처럼 깔끔한 느낌, 주요 색깔은 남색
+■ 꼭 들어가야 할 내용: 빠르기말 8개(Largo, Adagio, Andante, Moderato, Allegretto, Allegro, Vivace, Presto)와 셈여림표 8개(pp, p, mp, mf, f, ff, crescendo, decrescendo)
+
+[만들 때 지켜 줄 것]
+- HTML 파일 하나로 만들어 줘. (CSS와 JavaScript도 한 파일 안에)
+- 설치 없이 크롬에서 바로 열리게 해 줘.
+- 소리가 필요하면 음원 파일 없이 Web Audio로 만들어 줘.
+- 글씨는 크게, 버튼은 손가락으로 누르기 쉽게 만들어 줘.
+- 모든 안내 문구는 한국어로, 학생 눈높이에 맞게 써 줘.
+- 학생의 실명, 전화번호 같은 개인정보는 입력받지 마.
+- 다 만든 뒤에 이 앱을 어떻게 쓰는지 3줄로 설명해 줘.</template>
+
+<template id="e8">너는 음악교사를 돕는 친절한 웹앱 개발자야. 나는 코딩을 전혀 모르는 음악교사야.
+아래 내용으로 음악 수업용 웹앱을 만들어 줘.
+
+■ 앱 이름: 합주 연습 메트로놈
+■ 사용하는 사람: 중학교 1학년 학생
+■ 사용하는 장면: 관악·기악 합주 시간에 전자칠판으로 사용
+■ 이 앱으로 하는 일:
+   1. 빠르기(40~200)와 박자표(2/4, 3/4, 4/4, 6/8)를 고른다
+   2. 첫 박은 강하게 소리 나고, 지금 몇 박째인지 화면에 크게 깜빡인다
+   3. [예비 박]을 누르면 한 마디를 세어 준 뒤 시작한다
+■ 화면 분위기: 무대 조명 같은 느낌, 주요 색깔은 검정 바탕에 노랑
+■ 꼭 들어가야 할 내용: 교실 뒤에서도 보이게 박 숫자를 아주 크게
+
+[만들 때 지켜 줄 것]
+- HTML 파일 하나로 만들어 줘. (CSS와 JavaScript도 한 파일 안에)
+- 설치 없이 크롬에서 바로 열리게 해 줘.
+- 소리가 필요하면 음원 파일 없이 Web Audio로 만들어 줘.
+- 글씨는 크게, 버튼은 손가락으로 누르기 쉽게 만들어 줘.
+- 모든 안내 문구는 한국어로, 학생 눈높이에 맞게 써 줘.
+- 학생의 실명, 전화번호 같은 개인정보는 입력받지 마.
+- 다 만든 뒤에 이 앱을 어떻게 쓰는지 3줄로 설명해 줘.</template>
+
+<template id="p1">너는 음악교사를 돕는 친절한 웹앱 개발자야. 나는 코딩을 전혀 모르는 음악교사야.
+아래 내용으로 음악 수업용 웹앱을 만들어 줘.
+
+■ 앱 이름: (                    )
+■ 사용하는 사람: (    )학년 (    ) 학생 / 교사
+■ 사용하는 장면: 음악 (감상 / 가창 / 기악 / 창작 / 국악) 중 (            ) 활동 시간에
+   (크롬북 / 태블릿 / 휴대폰 / 전자칠판)으로 사용
+■ 이 앱으로 하는 일 (3가지 이내):
+   1. (                              )
+   2. (                              )
+   3. (                              )
+■ 화면 분위기: (밝고 귀여운 / 차분한 / 게임 같은 / 깔끔한) 느낌, 주요 색깔은 (      )
+■ 꼭 들어가야 할 내용(문제, 보기, 단어 목록 등):
+   (                                        )
+
+[만들 때 지켜 줄 것]
+- HTML 파일 하나로 만들어 줘. (CSS와 JavaScript도 한 파일 안에)
+- 설치 없이 크롬에서 바로 열리게 해 줘.
+- 소리가 필요하면 음원 파일 없이 Web Audio로 만들어 줘.
+- 글씨는 크게, 버튼은 손가락으로 누르기 쉽게 만들어 줘.
+- 모든 안내 문구는 한국어로, 학생 눈높이에 맞게 써 줘.
+- 학생의 실명, 전화번호 같은 개인정보는 입력받지 마.
+- 다 만든 뒤에 이 앱을 어떻게 쓰는지 3줄로 설명해 줘.</template>
+
+<template id="p2">지금 화면에서 (          ) 부분을 (          )로 바꿔 줘.
+(          ) 버튼을 누르면 (          )가 되게 해 줘.
+(          ) 기능을 새로 추가해 줘.
+
+나머지는 그대로 두고, 고친 전체 코드를 다시 보여 줘.
+
+[골라 쓰기]
+• 글씨가 너무 작아. (제목 / 본문 / 버튼) 글씨를 더 크게 해 줘.
+• 휴대폰에서 보면 (          )가 화면 밖으로 나가. 고쳐 줘.
+• 정답을 맞히면 (축하 효과 / 소리 / 점수 올라가기)가 나오게 해 줘.
+• 방금 바꾼 건 마음에 안 들어. 바로 전 상태로 되돌려 줘.</template>
+
+<template id="p3">지금 만든 앱에 Firebase Firestore를 연결해서, 학생이 제출한 내용이
+인터넷에 저장되게 해 줘. 나는 코딩을 모르니까 내가 바꿔야 할 곳을 꼭 알려 줘.
+
+■ 저장할 내용 (학생이 제출하는 항목):
+   1. 닉네임 또는 번호 (실명 아님)
+   2. (                              )
+   3. (                              )
+■ 제출 버튼을 누르면: (                              )
+   예) "제출 완료!" 메시지를 보여 주고 입력칸을 비우기
+■ 반 구분: 같은 앱을 (    )개 반이 쓰니까, 처음에 반 코드(예: 1-3)를
+   입력하게 하고 반별로 따로 저장해 줘.
+
+[지켜 줄 것]
+- HTML 파일 하나로 유지하고, Firebase는 CDN(script 태그) 방식으로 불러와 줘.
+  (Firebase 웹 SDK 모듈 방식, gstatic 주소 사용)
+- 아래 내 firebaseConfig를 코드에 넣어 줘.
+- 저장 경로는 classes/{반코드}/responses 로 해 줘.
+- 저장할 때 제출 시각(serverTimestamp)도 함께 저장해 줘.
+- 인터넷이 끊기거나 저장에 실패하면 한국어로 안내해 줘.
+
+[내 firebaseConfig]
+(여기에 Firebase 프로젝트 설정에서 복사한 const firebaseConfig = { ... }; 를 붙여 넣기)</template>
+
+<template id="p4">같은 Firebase에 저장된 학생 응답을 교사가 보는 "교사 화면"을 만들어 줘.
+
+■ 교사 화면 들어가는 방법: 앱 첫 화면 구석의 작은 [교사] 버튼 →
+   교사 비밀번호 (        ) 입력
+■ 보여 줄 것:
+   1. 반 코드를 고르면 그 반 응답이 제출 시각 순서로 실시간 표시
+   2. (                              )
+      예) 많이 고른 순서로 막대그래프
+   3. (                              )
+      예) 전자칠판에 띄울 수 있게 크게 보기 버튼
+■ 내려받기: 응답 전체를 엑셀에서 열 수 있는 CSV 파일로 내려받는 버튼
+
+[지켜 줄 것]
+- 학생 화면과 교사 화면을 같은 HTML 파일 안에 넣어 줘.
+- 새 응답이 들어오면 새로고침 없이 바로 보이게(onSnapshot) 해 줘.
+- 앞에서 만든 학생 화면 기능은 그대로 두고 교사 화면만 추가해 줘.</template>
+
+<template id="p5">내 앱의 Firestore 보안 규칙을 만들어 줘.
+- 저장 경로: classes/{반코드}/responses/{응답ID}
+- 누구나 새 응답을 추가(create)할 수 있게
+- 저장할 수 있는 항목은 (                    ) 뿐이고, 글자 수는 (    )자 이하로 제한
+- 이미 저장된 응답은 고치거나(update) 지울(delete) 수 없게
+- 그 밖의 모든 경로는 막아 줘
+Firebase 콘솔 [규칙] 탭에 그대로 붙여 넣을 수 있게 전체를 보여 주고,
+각 줄이 무슨 뜻인지 쉬운 한국어로 설명해 줘.</template>
+
+<template id="p6">앱이 제대로 작동하지 않아. 나는 코딩을 모르니까 쉽게 설명해 줘.
+
+■ 내가 한 일: (                              )
+■ 기대한 결과: (                              )
+■ 실제로 일어난 일: (                              )
+■ 오류 메시지(있으면 그대로 붙여 넣기):
+   (                              )
+
+원인을 한두 줄로 설명하고, 고친 전체 코드를 다시 보여 줘.
+Firebase 콘솔에서 내가 직접 바꿔야 하는 것이 있으면 순서대로 알려 줘.</template>
+
+<template id="p7">내 앱의 교사 화면에, Firestore에 쌓인 학생 활동을 세특 문장으로 만들고
+전체 학생을 한 번에 복사하는 기능을 추가해 줘.
+
+■ 교과: (        )   ■ 학년: (    )
+■ 학생이 제출하는 항목: 번호, 활동 이름, (              ), 한 줄 성찰, 제출 날짜
+■ 세특에 들어갈 수업 활동과 성취기준:
+   1. (                              )
+   2. (                              )
+■ 문장 길이: 학생 한 명당 (    )자 이내
+■ 문장 형식: "~함", "~임"으로 끝나는 세특 문체, 학생 이름은 쓰지 말 것
+
+[기능]
+1. 반을 고르면 학생 번호별로 한 학기 활동을 날짜 순서로 모아 보여 줘.
+2. [세특 만들기]를 누르면, 학생마다 실제 제출한 활동과 성찰만 근거로
+   세특 문장 초안을 만들어 줘. 제출하지 않은 내용을 지어내지 마.
+3. 만든 문장은 학생별 입력칸에 넣어서 교사가 바로 고칠 수 있게 해 줘.
+   글자 수도 옆에 표시해 줘.
+4. [전체 복사]를 누르면 "번호(탭)세특" 한 줄씩, 반 전체를 클립보드에
+   복사해 줘. 엑셀에 붙여 넣으면 두 칸으로 나뉘게.
+5. 학생 한 명만 복사하는 [복사] 버튼도 학생마다 넣어 줘.
+
+[지켜 줄 것]
+- 앞에서 만든 학생 화면과 교사 화면 기능은 그대로 두고 추가만 해 줘.
+- 문장은 인터넷 AI에 보내지 말고, 앱 안에서 활동 기록을 이어 붙이는
+  규칙으로 만들어 줘.</template>
+
+<template id="p8">아래는 (     ) 수업에서 학생들이 한 활동을 번호별로 정리한 세특 초안이야.
+학생마다 (    )자 이내의 자연스러운 세특 문체(~함, ~임)로 다듬어 줘.
+- 초안에 없는 활동이나 능력은 더하지 말 것
+- 학생마다 표현이 똑같아지지 않게 할 것
+- 결과는 "번호(탭)세특" 한 줄씩, 엑셀에 붙여 넣을 수 있게
+
+(여기에 [전체 복사] 내용 붙여 넣기)</template>
+
+<template id="p9">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /classes/{classCode}/responses/{responseId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().size() <= 10;
+      allow update, delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}</template>
+
+<script>
+{
+const items=[
+ ['#','STEP 1','완성 예시를 골라 그대로 복사','마음에 드는 예시를 복사해 AI에 붙여 넣으면 바로 앱이 만들어집니다.'],
+ ['e1','예시','감상 · 내 마음의 음악 색깔','그대로 복사해서 붙여 넣기'],
+ ['e2','예시','리듬 · 리듬 따라 치기','그대로 복사해서 붙여 넣기'],
+ ['e3','예시','계이름 · 이동도 계이름 퀴즈','그대로 복사해서 붙여 넣기'],
+ ['e4','예시','악기 · 악기 탐정','그대로 복사해서 붙여 넣기'],
+ ['e5','예시','가락 짓기 · 오음음계 가락 짓기','그대로 복사해서 붙여 넣기'],
+ ['e6','예시','우리 음악 · 장단 연습실','그대로 복사해서 붙여 넣기'],
+ ['e7','예시','음악 용어 · 음악 용어 카드 뒤집기','그대로 복사해서 붙여 넣기'],
+ ['e8','예시','합주 · 합주 연습 메트로놈','그대로 복사해서 붙여 넣기'],
+ ['p1','①','기획 프롬프트 (빈칸형)','예시 대신 처음부터 직접 쓰고 싶을 때'],
+ ['#','STEP 2','수정 프롬프트로 내 수업에 맞게','만들어진 앱을 보면서 내 수업에 맞게 한두 가지씩 바꿉니다.'],
+ ['p2','②','수정 프롬프트','한 번에 하나씩 고칠 때'],
+ ['#','STEP 3','Firebase로 학생 응답 모으기','앱이 마음에 들면 학생 응답이 저장되도록 연결합니다.'],
+ ['p3','③','Firebase 연결','학생 응답을 저장할 때'],
+ ['p4','④','교사 화면','응답을 실시간으로 볼 때'],
+ ['p5','⑤','보안 규칙 만들기','수업에 쓰기 전에'],
+ ['p9','⑤+','기본 보안 규칙','Firebase 콘솔 [규칙] 탭에 그대로 붙여 넣기'],
+ ['p6','⑥','오류 해결','안 될 때'],
+ ['#','STEP 4','학기 말, 세특으로','쌓인 활동을 세특 초안으로 만들고 전체 복사합니다.'],
+ ['p7','⑦','세특 만들기 · 전체 복사','학기 말, 교사 화면에 기능 추가'],
+ ['p8','⑧','세특 다듬기','[전체 복사] 내용을 AI로 다듬을 때']
+];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const list=document.getElementById('list'),nav=document.getElementById('nav');
+nav.innerHTML=items.filter(x=>x[0]==='#').map(([id,n,t],i)=>`<a href="#step${i+1}">${n} ${t}</a>`).join('');let sc=0;
+list.innerHTML=items.map(([id,n,t,w])=>id==='#'?`<div class="step" id="step${++sc}"><span>${n}</span><h2>${t}</h2><p>${w}</p></div>`:`<section class="card" id="${id}">
+ <div class="top"><div class="num">${n}</div><div><h2>${t}</h2><p class="when">${w}</p></div></div>
+ <textarea aria-label="${t}" data-id="${id}" spellcheck="false"></textarea>
+ <div class="row"><button class="copy" data-copy="${id}">복사하기</button><button class="reset" data-reset="${id}">처음으로</button></div>
+</section>`).join('');
+const orig=id=>document.getElementById(id).content.textContent.trim();
+for(const ta of list.querySelectorAll('textarea')){
+ const id=ta.dataset.id;ta.value=store.get('vp-'+id)??orig(id);
+ ta.style.height=Math.max(260,Math.min(620,ta.value.split('\n').length*25+30))+'px';
+ ta.addEventListener('input',()=>store.set('vp-'+id,ta.value));
+}
+list.addEventListener('click',async e=>{
+ const c=e.target.closest('[data-copy]'),r=e.target.closest('[data-reset]');
+ if(c){const ta=list.querySelector(`textarea[data-id="${c.dataset.copy}"]`);let ok=false;
+  try{await navigator.clipboard.writeText(ta.value);ok=true}catch(err){ta.focus();ta.select();try{ok=document.execCommand('copy')}catch(x){}}
+  c.textContent=ok?'복사했어요!':'길게 눌러 직접 복사하세요';setTimeout(()=>c.textContent='복사하기',1800)}
+ if(r){const id=r.dataset.reset,ta=list.querySelector(`textarea[data-id="${id}"]`);ta.value=orig(id);store.del('vp-'+id)}
+});
+}
+</script>
+</body>
+</html>
