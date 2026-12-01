@@ -22,6 +22,7 @@ header{background:var(--plum);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16
 header h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.1;font-weight:900;text-wrap:balance}
 header p{margin:10px 0 0;max-width:60ch;color:#e4d6ef;font-size:16px}
 .how{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px;color:#fff}
+.say{margin-top:18px;max-width:72ch;background:rgba(255,255,255,.1);border-left:4px solid var(--coral);border-radius:10px;padding:12px 16px;font-size:15px;line-height:1.6;color:#fff}.say b{display:block;color:var(--coral);font-size:13px;margin-bottom:4px}
 .how span b{color:var(--coral)}
 nav{position:sticky;top:0;z-index:5;background:var(--plum);padding:0 max(5vw,16px) 12px;display:flex;gap:8px;overflow-x:auto}
 nav a{flex:none;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px;display:flex;align-items:center}
@@ -42,7 +43,22 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:44px;
 .reset{background:transparent;color:var(--soft);border:1px solid var(--line)}
 button:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
 .step{grid-column:1/-1;padding:18px 0 0;scroll-margin-top:72px}.step span{display:inline-block;background:var(--coral);color:#fff;font-weight:900;font-size:14px;border-radius:999px;padding:4px 12px}.step h2{margin:8px 0 2px;font-size:clamp(22px,3vw,28px);line-height:1.2}.step p{margin:0;color:var(--soft)}
-.card .num{font-size:14px}.tip{margin:0;font-size:14px;color:var(--soft)}
+.card .num{font-size:14px}.share{background:var(--coral);color:#fff}
+.sharebox{display:none;flex-direction:column;gap:8px;border:1px dashed var(--coral);border-radius:12px;padding:12px}
+.sharebox.on{display:flex}
+.sharebox p{margin:0;font-size:14px;color:var(--soft)}
+.sharebox input{font:16px "Noto Sans KR",sans-serif;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--field);color:var(--ink);min-height:44px}
+.msg{font-size:14px;font-weight:700;color:var(--coral);min-height:1em}
+#board{display:none;max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 48px}
+body.boardmode main,body.boardmode nav{display:none}body.boardmode #board{display:block}
+.bhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.bhead h2{margin:0;font-size:clamp(24px,3vw,32px)}.bhead a{color:var(--coral);font-weight:700}
+.post{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.post .meta{font-size:14px;color:var(--soft);margin-bottom:8px}.post .meta b{color:var(--ink)}
+.post pre{margin:0;white-space:pre-wrap;font:15px/1.65 "Noto Sans KR",sans-serif}
+.empty{color:var(--soft)}
+.tolink{display:inline-block;margin-top:14px;color:#fff;font-size:14px;opacity:.85}
+.tip{margin:0;font-size:14px;color:var(--soft)}
 footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 40px}
 @media(prefers-reduced-motion:no-preference){.card{transition:box-shadow .2s}.card:target{box-shadow:0 0 0 3px var(--coral)}}
 </style>
@@ -52,9 +68,15 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 40px}
   <h1>바이브코딩 프롬프트 카드</h1>
   <p>AI와 대화로 음악 수업 앱을 만들고 Firebase로 학생 응답을 모으는 연수용 프롬프트입니다. 괄호 빈칸을 채운 뒤 복사해 AI에게 붙여 넣으세요.</p>
   <div class="how"><span><b>1</b> 예시 고르거나 빈칸 채우기</span><span><b>2</b> 복사</span><span><b>3</b> Claude · ChatGPT · Gemini에 붙여 넣기</span></div>
+  <a class="tolink" href="#board">공유 게시판 보기 →</a>
+  <div class="say"><b>강사는 이렇게 말해요</b>“중1 감상 수업에서 아이들이 음악 듣고 떠오르는 색깔이랑 느낌 단어를 고르면 감상 카드가 나오는 앱을 만들고 싶어. 크롬북에서 바로 열리게 만들어 줄 수 있어? 가능해?”</div>
 </header>
 <nav id="nav" aria-label="프롬프트 바로가기"></nav>
 <main id="list"></main>
+<section id="board" aria-live="polite">
+  <div class="bhead"><h2>선생님들이 공유한 프롬프트</h2><a href="#">← 프롬프트 카드로</a></div>
+  <div id="posts"><p class="empty">아직 공유된 프롬프트가 없어요.</p></div>
+</section>
 <footer>EAIM 창작미디어음악 교사연구회 · 박성애 『코딩은 몰라요 — AI한테 물었더니 앱이 됐다』<br>채운 내용은 이 기기 브라우저에만 남습니다.</footer>
 
 <template id="e1">너는 음악교사를 돕는 친절한 웹앱 개발자야. 나는 코딩을 전혀 모르는 음악교사야.
@@ -69,50 +91,6 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 40px}
    3. 한 줄 감상을 쓰고 제출하면 내 감상 카드가 만들어진다
 ■ 화면 분위기: 밝고 따뜻한 느낌, 주요 색깔은 연한 보라
 ■ 꼭 들어가야 할 내용: 느낌 단어 16개: 신나는, 쓸쓸한, 웅장한, 포근한, 긴장되는, 평화로운, 장난스러운, 슬픈, 당당한, 신비로운, 그리운, 설레는, 차분한, 무서운, 경쾌한, 감동적인
-
-[만들 때 지켜 줄 것]
-- HTML 파일 하나로 만들어 줘. (CSS와 JavaScript도 한 파일 안에)
-- 설치 없이 크롬에서 바로 열리게 해 줘.
-- 소리가 필요하면 음원 파일 없이 Web Audio로 만들어 줘.
-- 글씨는 크게, 버튼은 손가락으로 누르기 쉽게 만들어 줘.
-- 모든 안내 문구는 한국어로, 학생 눈높이에 맞게 써 줘.
-- 학생의 실명, 전화번호 같은 개인정보는 입력받지 마.
-- 다 만든 뒤에 이 앱을 어떻게 쓰는지 3줄로 설명해 줘.</template>
-
-<template id="e2">너는 음악교사를 돕는 친절한 웹앱 개발자야. 나는 코딩을 전혀 모르는 음악교사야.
-아래 내용으로 음악 수업용 웹앱을 만들어 줘.
-
-■ 앱 이름: 리듬 따라 치기
-■ 사용하는 사람: 중학교 1학년 학생
-■ 사용하는 장면: 리듬 익히기 시간에 태블릿으로 사용
-■ 이 앱으로 하는 일:
-   1. 4박자 리듬 패턴이 소리로 나온다
-   2. 학생이 큰 버튼(또는 스페이스바)을 눌러 똑같이 따라 친다
-   3. 박자에 얼마나 맞았는지 점수와 별로 보여 주고 다음 단계로 넘어간다
-■ 화면 분위기: 게임 같은 느낌, 주요 색깔은 주황
-■ 꼭 들어가야 할 내용: 4분음표·8분음표·쉼표로 된 패턴 10개, 쉬운 것부터 어려운 순서로. 메트로놈 빠르기 조절(60~120)
-
-[만들 때 지켜 줄 것]
-- HTML 파일 하나로 만들어 줘. (CSS와 JavaScript도 한 파일 안에)
-- 설치 없이 크롬에서 바로 열리게 해 줘.
-- 소리가 필요하면 음원 파일 없이 Web Audio로 만들어 줘.
-- 글씨는 크게, 버튼은 손가락으로 누르기 쉽게 만들어 줘.
-- 모든 안내 문구는 한국어로, 학생 눈높이에 맞게 써 줘.
-- 학생의 실명, 전화번호 같은 개인정보는 입력받지 마.
-- 다 만든 뒤에 이 앱을 어떻게 쓰는지 3줄로 설명해 줘.</template>
-
-<template id="e3">너는 음악교사를 돕는 친절한 웹앱 개발자야. 나는 코딩을 전혀 모르는 음악교사야.
-아래 내용으로 음악 수업용 웹앱을 만들어 줘.
-
-■ 앱 이름: 이동도 계이름 퀴즈
-■ 사용하는 사람: 중학교 1학년 학생
-■ 사용하는 장면: 가창·기악 전 계이름 익히기 시간에 크롬북으로 사용
-■ 이 앱으로 하는 일:
-   1. 오선 위에 음표가 하나씩 나온다
-   2. 학생이 도·레·미·파·솔·라·시 버튼 중 하나를 눌러 계이름을 맞힌다
-   3. 10문제가 끝나면 점수와 틀린 음을 다시 보여 준다
-■ 화면 분위기: 깔끔하고 밝은 느낌, 주요 색깔은 초록
-■ 꼭 들어가야 할 내용: 이동도법으로, 조(다장조·사장조·바장조)를 고르면 그 조의 으뜸음이 도가 되게. 음표를 누르면 소리도 나게
 
 [만들 때 지켜 줄 것]
 - HTML 파일 하나로 만들어 줘. (CSS와 JavaScript도 한 파일 안에)
@@ -382,8 +360,6 @@ service cloud.firestore {
 const items=[
  ['#','STEP 1','완성 예시를 골라 그대로 복사','마음에 드는 예시를 복사해 AI에 붙여 넣으면 바로 앱이 만들어집니다.'],
  ['e1','예시','감상 · 내 마음의 음악 색깔','그대로 복사해서 붙여 넣기'],
- ['e2','예시','리듬 · 리듬 따라 치기','그대로 복사해서 붙여 넣기'],
- ['e3','예시','계이름 · 이동도 계이름 퀴즈','그대로 복사해서 붙여 넣기'],
  ['e4','예시','악기 · 악기 탐정','그대로 복사해서 붙여 넣기'],
  ['e5','예시','가락 짓기 · 오음음계 가락 짓기','그대로 복사해서 붙여 넣기'],
  ['e6','예시','우리 음악 · 장단 연습실','그대로 복사해서 붙여 넣기'],
@@ -405,10 +381,13 @@ const items=[
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const list=document.getElementById('list'),nav=document.getElementById('nav');
 nav.innerHTML=items.filter(x=>x[0]==='#').map(([id,n,t],i)=>`<a href="#step${i+1}">${n} ${t}</a>`).join('');let sc=0;
-list.innerHTML=items.map(([id,n,t,w])=>id==='#'?`<div class="step" id="step${++sc}"><span>${n}</span><h2>${t}</h2><p>${w}</p></div>`:`<section class="card" id="${id}">
+list.innerHTML=items.map(([id,n,t,w])=>id==='#'?`<div class="step" id="step${++sc}"><span>${n}</span><h2>${t}</h2><p>${w}</p></div>`:`<section class="card" id="c-${id}">
  <div class="top"><div class="num">${n}</div><div><h2>${t}</h2><p class="when">${w}</p></div></div>
  <textarea aria-label="${t}" data-id="${id}" spellcheck="false"></textarea>
- <div class="row"><button class="copy" data-copy="${id}">복사하기</button><button class="reset" data-reset="${id}">처음으로</button></div>
+ <div class="row"><button class="copy" data-copy="${id}">복사하기</button><button class="share" data-open="${id}">공유하기</button><button class="reset" data-reset="${id}">처음으로</button></div>
+ <div class="sharebox" data-box="${id}"><p>공유하기 전에 학생 이름, 학교 정보, firebaseConfig는 지워 주세요. 공유한 내용은 연수 화면에 함께 보일 수 있어요.</p>
+ <input maxlength="20" placeholder="닉네임 (예: 대구 음악쌤)" data-nick="${id}">
+ <div class="row"><button class="copy" data-send="${id}">이대로 공유하기</button><button class="reset" data-close="${id}">취소</button></div><div class="msg" data-msg="${id}"></div></div>
 </section>`).join('');
 const orig=id=>document.getElementById(id).content.textContent.trim();
 for(const ta of list.querySelectorAll('textarea')){
@@ -416,13 +395,53 @@ for(const ta of list.querySelectorAll('textarea')){
  ta.style.height=Math.max(260,Math.min(620,ta.value.split('\n').length*25+30))+'px';
  ta.addEventListener('input',()=>store.set('vp-'+id,ta.value));
 }
+for(const n of list.querySelectorAll('[data-nick]'))n.value=store.get('vp-nick')||'';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.renderPosts=arr=>{document.getElementById('posts').innerHTML=arr.length?arr.map(p=>`<article class="post"><div class="meta"><b>${esc(p.nick)}</b> · ${esc(p.title)} · ${esc(p.time)}</div><pre>${esc(p.text)}</pre></article>`).join(''):'<p class="empty">아직 공유된 프롬프트가 없어요.</p>'};
+const mode=()=>{const b=location.hash==='#board';document.body.classList.toggle('boardmode',b);if(b&&window.fbListen)window.fbListen()};
+window.addEventListener('hashchange',mode);window.addEventListener('fbready',mode);mode();
 list.addEventListener('click',async e=>{
  const c=e.target.closest('[data-copy]'),r=e.target.closest('[data-reset]');
  if(c){const ta=list.querySelector(`textarea[data-id="${c.dataset.copy}"]`);let ok=false;
   try{await navigator.clipboard.writeText(ta.value);ok=true}catch(err){ta.focus();ta.select();try{ok=document.execCommand('copy')}catch(x){}}
   c.textContent=ok?'복사했어요!':'길게 눌러 직접 복사하세요';setTimeout(()=>c.textContent='복사하기',1800)}
+ const o=e.target.closest('[data-open]'),x=e.target.closest('[data-close]'),sd=e.target.closest('[data-send]');
+ if(o)list.querySelector(`[data-box="${o.dataset.open}"]`).classList.toggle('on');
+ if(x)list.querySelector(`[data-box="${x.dataset.close}"]`).classList.remove('on');
+ if(sd){const id=sd.dataset.send,m=list.querySelector(`[data-msg="${id}"]`),ta=list.querySelector(`textarea[data-id="${id}"]`);
+  const nick=list.querySelector(`[data-nick="${id}"]`).value.trim()||'익명 선생님';const title=items.find(i=>i[0]===id)[2];
+  if(!window.fbShare){m.textContent='공유 기능을 준비 중이에요. 잠시 후 다시 눌러 주세요.';return}
+  sd.disabled=true;m.textContent='보내는 중…';
+  try{await window.fbShare({card:id,title,nick,text:ta.value.slice(0,5000)});m.textContent='공유했어요! 공유 게시판에서 볼 수 있어요.';store.set('vp-nick',nick);setTimeout(()=>list.querySelector(`[data-box="${id}"]`).classList.remove('on'),1800)}
+  catch(err){m.textContent='공유하지 못했어요. 인터넷 연결을 확인하거나 강사에게 알려 주세요.'}
+  sd.disabled=false}
  if(r){const id=r.dataset.reset,ta=list.querySelector(`textarea[data-id="${id}"]`);ta.value=orig(id);store.del('vp-'+id)}
 });
+}
+</script>
+<script type="module">
+// ▼▼▼ Firebase 콘솔 → 프로젝트 설정 → 내 앱에서 복사한 firebaseConfig를 여기에 붙여 넣으세요 ▼▼▼
+const firebaseConfig = {
+  apiKey: "여기에_붙여_넣기",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+// ▲▲▲ 여기까지 ▲▲▲
+if(!firebaseConfig.apiKey.startsWith('여기')){
+ try{
+  const {initializeApp}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const {getFirestore,collection,addDoc,serverTimestamp,query,orderBy,limit,onSnapshot}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+  const db=getFirestore(initializeApp(firebaseConfig));const col=collection(db,'sharedPrompts');
+  window.fbShare=d=>addDoc(col,{...d,createdAt:serverTimestamp()});
+  let on=false;
+  window.fbListen=()=>{if(on)return;on=true;onSnapshot(query(col,orderBy('createdAt','desc'),limit(100)),snap=>{
+   window.renderPosts(snap.docs.map(x=>{const v=x.data();const t=v.createdAt?.toDate?.();return{nick:v.nick,title:v.title,text:v.text,time:t?t.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'방금'}}))},
+   ()=>{document.getElementById('posts').innerHTML='<p class="empty">게시판을 불러오지 못했어요. Firebase 보안 규칙을 확인해 주세요.</p>'})};
+  window.dispatchEvent(new Event('fbready'));
+ }catch(e){console.log('Firebase 연결 실패',e)}
 }
 </script>
 </body>
