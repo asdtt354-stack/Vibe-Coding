@@ -57,7 +57,8 @@ body.boardmode main,body.boardmode nav{display:none}body.boardmode #board{displa
 .post .meta{font-size:14px;color:var(--soft);margin-bottom:8px}.post .meta b{color:var(--ink)}
 .post pre{margin:0;white-space:pre-wrap;font:15px/1.65 "Noto Sans KR",sans-serif}
 .empty{color:var(--soft)}
-.tolink{display:inline-block;margin-top:14px;color:#fff;font-size:14px;opacity:.85}
+.tolink{display:inline-flex;align-items:center;margin-top:14px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:0 16px;min-height:40px;font:600 14px "Noto Sans KR",sans-serif;cursor:pointer}
+.back{background:var(--plum);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 18px;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
 .warn{background:#C62828;color:#fff;border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.5;font-weight:500}
 .warn b{display:inline-block;background:#fff;color:#C62828;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:900}
 .warn.big{margin-top:16px;max-width:72ch;font-size:16px}
@@ -83,14 +84,14 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 40px}
   <p>AI와 대화로 음악 수업 앱을 만들고 Firebase로 학생 응답을 모으는 연수용 프롬프트입니다. 괄호 빈칸을 채운 뒤 복사해 AI에게 붙여 넣으세요.</p>
   <div class="how"><span><b>1</b> 예시 고르거나 빈칸 채우기</span><span><b>2</b> 복사</span><span><b>3</b> Claude · ChatGPT · Gemini에 붙여 넣기</span></div>
   <div class="warn big"><b>꼭!</b> 학생 개인정보(이름·연락처·성적)는 프롬프트에도, 앱에도 넣지 않아요</div>
-  <a class="tolink" href="#board">공유 게시판 보기 →</a>
+  <button type="button" class="tolink" id="toboard">공유 게시판 보기 →</button>
   <div class="say"><b>강사는 이렇게 말해요</b>“중1 감상 수업에서 아이들이 음악 듣고 떠오르는 색깔이랑 느낌 단어를 고르면 감상 카드가 나오는 앱을 만들고 싶어. 크롬북에서 바로 열리게 만들어 줄 수 있어? 가능해?”</div>
 </header>
 <section id="jump" aria-label="원하는 곳으로 바로 가기"><h2>바로 가기</h2><div id="jumpgrid"></div></section>
 <nav id="nav" aria-label="프롬프트 바로가기"></nav>
 <main id="list"></main>
 <section id="board" aria-live="polite">
-  <div class="bhead"><h2>선생님들이 공유한 프롬프트</h2><a href="#">← 프롬프트 카드로</a></div>
+  <div class="bhead"><h2>선생님들이 공유한 프롬프트</h2><button type="button" class="back" id="back">← 프롬프트 카드로 돌아가기</button></div>
   <div id="posts"><p class="empty">아직 공유된 프롬프트가 없어요.</p></div>
 </section>
 <footer>EAIM 창작미디어음악 교사연구회 · 박성애 『코딩은 몰라요 — AI한테 물었더니 앱이 됐다』<br>채운 내용은 이 기기 브라우저에만 남습니다.</footer>
@@ -142,15 +143,16 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 40px}
 <template id="e5">너는 음악교사를 돕는 친절한 웹앱 개발자야. 나는 코딩을 전혀 모르는 음악교사야.
 아래 내용으로 음악 수업용 웹앱을 만들어 줘.
 
-■ 앱 이름: 오음음계 가락 짓기
+■ 앱 이름: 우리 가락 짓기
 ■ 사용하는 사람: 중학교 2학년 학생
 ■ 사용하는 장면: 창작 시간에 크롬북으로 사용
 ■ 이 앱으로 하는 일:
-   1. 궁·상·각·치·우(도·레·미·솔·라) 버튼을 눌러 4마디 가락을 만든다
+   1. 율명 버튼 황(黃)·태(太)·중(仲)·임(林)·남(南)을 눌러 4마디 가락을 만든다
    2. [들어보기]를 누르면 만든 가락이 소리로 재생된다
    3. 완성한 가락에 제목을 붙여 저장하고 다시 불러올 수 있다
 ■ 화면 분위기: 한지처럼 차분한 느낌, 주요 색깔은 쪽빛과 미색
-■ 꼭 들어가야 할 내용: 한 마디는 4박, 음 길이는 1박·2박 중에 고를 수 있게, 빠르기 조절 가능
+■ 꼭 들어가야 할 내용: 평조 5음(황·태·중·임·남), 소리 높이는 황=E♭, 태=F, 중=A♭, 임=B♭, 남=C,
+   만든 가락은 정간보처럼 칸에 율명으로 표시, 한 마디는 4박, 음 길이는 1박·2박 중에 고를 수 있게, 빠르기 조절 가능
 
 [만들 때 지켜 줄 것]
 - HTML 파일 하나로 만들어 줘. (CSS와 JavaScript도 한 파일 안에)
@@ -398,7 +400,7 @@ const items=[
  ['#','STEP 1','완성 예시를 골라 그대로 복사','마음에 드는 예시를 복사해 AI에 붙여 넣으면 바로 앱이 만들어집니다.'],
  ['e1','예시','감상 · 내 마음의 음악 색깔','그대로 복사해서 붙여 넣기'],
  ['e4','예시','악기 · 악기 탐정','그대로 복사해서 붙여 넣기'],
- ['e5','예시','가락 짓기 · 오음음계 가락 짓기','그대로 복사해서 붙여 넣기'],
+ ['e5','예시','창작 · 우리 가락 짓기','그대로 복사해서 붙여 넣기'],
  ['e6','예시','우리 음악 · 장단 연습실','그대로 복사해서 붙여 넣기'],
  ['e7','예시','음악 용어 · 음악 용어 카드 뒤집기','그대로 복사해서 붙여 넣기'],
  ['e8','예시','합주 · 합주 연습 메트로놈','그대로 복사해서 붙여 넣기'],
@@ -448,6 +450,11 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 window.renderPosts=arr=>{document.getElementById('posts').innerHTML=arr.length?arr.map(p=>`<article class="post"><div class="meta"><b>${esc(p.nick)}</b> · ${esc(p.title)} · ${esc(p.time)}</div><pre>${esc(p.text)}</pre></article>`).join(''):'<p class="empty">아직 공유된 프롬프트가 없어요.</p>'};
 const mode=()=>{const b=location.hash==='#board';document.body.classList.toggle('boardmode',b);if(b&&window.fbListen)window.fbListen()};
 window.addEventListener('hashchange',mode);window.addEventListener('fbready',mode);mode();
+const setBoard=on=>{document.body.classList.toggle('boardmode',on);if(on&&window.fbListen)window.fbListen();
+ try{history.replaceState(null,'',location.pathname+location.search+(on?'#board':''))}catch(e){}
+ window.scrollTo(0,0)};
+document.getElementById('back').addEventListener('click',()=>setBoard(false));
+document.getElementById('toboard').addEventListener('click',()=>{const on=!document.body.classList.contains('boardmode');setBoard(on)});
 list.addEventListener('click',async e=>{
  const c=e.target.closest('[data-copy]'),r=e.target.closest('[data-reset]');
  if(c){const ta=list.querySelector(`textarea[data-id="${c.dataset.copy}"]`);let ok=false;
